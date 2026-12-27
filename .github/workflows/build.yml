@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'Saturday-AI-Assistant.zip'
+      - '*.zip'
       - '.github/workflows/build.yml'
 
 jobs:
@@ -30,7 +30,9 @@ jobs:
         run: |
           rm -rf build_src
           mkdir -p build_src
-          unzip -o Saturday-AI-Assistant.zip -d build_src
+          ZIP_FILE=$(ls -t *.zip | head -n 1)
+          echo "Using zip: $ZIP_FILE"
+          unzip -o "$ZIP_FILE" -d build_src
           ls -la build_src
 
       - name: Setup Android SDK (without deprecated tools)
