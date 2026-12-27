@@ -1,0 +1,55 @@
+name: Build Saturday AI Assistant APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Saturday-AI-Assistant.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle 8.5
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
+
+      - name: Unzip Saturday AI project
+        run: |
+          rm -rf build_src
+          mkdir -p build_src
+          unzip -o Saturday-AI-Assistant.zip -d build_src
+          ls -la build_src
+
+      - name: Setup Android SDK (without deprecated tools)
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Build Debug APK with Gradle
+        run: |
+          PROJECT_DIR="build_src"
+          if [ -d "build_src/Saturday-AI-Assistant" ]; then
+            PROJECT_DIR="build_src/Saturday-AI-Assistant"
+          fi
+          cd "$PROJECT_DIR"
+          gradle --no-daemon assembleDebug
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Saturday-AI-Assistant-APK
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
